@@ -103,7 +103,7 @@ function App() {
       <header className="site-header">
         <a className="site-brand" href="#home" aria-label="HIPPOGRIFF início">
           <span className="site-brand-mark">
-            <img src="/static/logo.png" alt="" />
+            <img src={`${import.meta.env.BASE_URL}static/logo.png`} alt="" />
           </span>
           <span>
             HIPPOGRIFF<span className="brand-period">.</span>
