@@ -161,6 +161,64 @@
       "userId": 2,
       "createdAt": "2026-10-01T13:24:56.054Z",
       "id": 5
+    },
+    {
+      "name": "Meu planejamento",
+      "ipv4": "192.168.1.0",
+      "cidr": 25,
+      "requiredHosts": 100,
+      "result": {
+        "ipv4": "192.168.1.0",
+        "network": "192.168.1.0",
+        "subnetting": "/25",
+        "mask": "255.255.255.128",
+        "wildcard": "0.0.0.127",
+        "broadcast": "192.168.1.127",
+        "hosts": 126,
+        "requiredHosts": 100,
+        "firstHost": "192.168.1.1",
+        "lastHost": "192.168.1.126",
+        "totalAddresses": 128
+      },
+      "requirements": [
+        {
+          "name": "sla1",
+          "vlan": 10,
+          "hosts": 50
+        },
+        {
+          "name": "sla2",
+          "vlan": 20,
+          "hosts": 50
+        }
+      ],
+      "allocations": [
+        {
+          "name": "sla1",
+          "vlan": 10,
+          "hosts": 50,
+          "cidr": 26,
+          "network": "192.168.1.0",
+          "broadcast": "192.168.1.63",
+          "firstHost": "192.168.1.1",
+          "lastHost": "192.168.1.62",
+          "totalAddresses": 64
+        },
+        {
+          "name": "sla2",
+          "vlan": 20,
+          "hosts": 50,
+          "cidr": 26,
+          "network": "192.168.1.64",
+          "broadcast": "192.168.1.127",
+          "firstHost": "192.168.1.65",
+          "lastHost": "192.168.1.126",
+          "totalAddresses": 64
+        }
+      ],
+      "userId": 2,
+      "createdAt": "2026-10-05T10:53:02.850Z",
+      "id": 6
     }
   ]
 }
