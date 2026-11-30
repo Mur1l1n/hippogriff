@@ -55,7 +55,7 @@ export function AuthDialog({ isOpen, onClose, onAuthenticated }) {
             <input type="email" autoComplete="email" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
           </label>
           <label>Senha
-            <input type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength="4" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
+            <input type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength="8" maxLength="128" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
           </label>
           {error && <p className="auth-error" role="alert">{error}</p>}
           <button className="button button-primary full-button" type="submit" disabled={busy}>
@@ -63,7 +63,7 @@ export function AuthDialog({ isOpen, onClose, onAuthenticated }) {
           </button>
         </form>
 
-        <p className="auth-disclaimer">Ambiente provisório: os dados ficam em JSON local e as senhas não são protegidas. Não use credenciais reais.</p>
+        <p className="auth-disclaimer">As senhas são armazenadas com hash e a sessão usa um cookie protegido. Não reutilize senhas de outros serviços.</p>
       </section>
     </div>
   );

@@ -54,8 +54,8 @@ A aplicação tem duas páginas principais, Início e Workspace, acessíveis pel
 ## Funcionalidades Planejadas
 
 - [ ] Filtro e busca dinâmica por IP, host e status dos serviços de rede (HTTP, DNS, SSH e DHCP).
-- [x] API provisória via `json-server` para cadastro de usuários e persistência de sub-redes relacionadas por `userId`.
-- [x] Cadastro, login e logout demonstrativos; conta opcional para salvar configurações da Calculadora IPv4.
+- [x] API REST em Express com persistência SQLite gerenciada pelo Prisma para contas e sub-redes.
+- [x] Cadastro, login e logout com senha armazenada em hash e sessão via cookie `HttpOnly`.
 - [ ] Servidor de API RESTful em Express.js para coleta e gerenciamento dos nós de rede (Projeto 1.2).
 - [ ] Persistência de métricas, histórico de uptime e incidentes em banco de dados com Prisma ORM.
 - [ ] Notificação automática de falhas de serviço e exportação de relatórios de tráfego e disponibilidade.
@@ -81,20 +81,29 @@ Nas próximas etapas, a ferramenta poderá integrar inventário e configuraçõe
 
 ## Como Executar
 
-Requer Node.js e npm. Instale as dependências e execute o frontend e a API provisória em terminais separados:
+Requer Node.js 20 ou superior e npm. Instale as dependências, configure o banco e execute o frontend e a API em terminais separados:
 
 ```bash
 npm install
+npm run db:migrate -- --name init
 npm run api
 npm run dev
 ```
 
-O Vite abre a aplicação em `http://localhost:5173` e o JSON Server disponibiliza a API em `http://localhost:3001`. Os dados ficam em `db.json`; o JSON Server grava alterações nesse arquivo.
+Antes da migração, copie `.env.example` para `.env`. O Vite abre a aplicação em `http://localhost:5173` e encaminha `/api` para o Express na porta `3001`. O Prisma cria o banco SQLite em `prisma/dev.db`.
+
+### Estrutura do projeto
+
+- `src/`: aplicação React, organizada por funcionalidades.
+- `server/`: API Express, autenticação e acesso ao banco.
+- `prisma/`: schema e migrações versionadas do banco de dados.
+- `public/static/`: arquivos estáticos servidos pelo Vite.
 
 ### Contas e sub-redes
 
 - O cálculo IPv4 funciona sem login. Entre ou crie uma conta somente quando quiser salvar uma configuração.
-- Cada item de `subnetworks` guarda `userId`, relacionando a configuração ao usuário de `users`. A API lista as redes por esse identificador.
-- Esta autenticação é apenas demonstrativa: o JSON Server não valida sessões, e as senhas ficam em texto simples. Não use senhas reais nem publique esse backend como serviço de produção.
+- O Express determina o usuário pela sessão do cookie; operações de leitura, edição e exclusão só alcançam sub-redes pertencentes a essa conta.
+- As senhas são derivadas com `scrypt`; o navegador não recebe nem armazena a senha. A tabela de sessões guarda apenas o hash do token de sessão.
+- Para publicar frontend e API em origens diferentes, configure `VITE_API_URL` com a URL da API terminando em `/api`, defina `FRONTEND_ORIGIN` no backend e use HTTPS com `COOKIE_SAME_SITE=none` e `COOKIE_SECURE=true`. Para desenvolvimento local, o proxy do Vite evita essa configuração.
 
 Para verificar o projeto, execute `npm test` e `npm run build`.

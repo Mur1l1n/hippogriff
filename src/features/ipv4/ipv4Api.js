@@ -1,84 +1,65 @@
-const API_URL =
-  import.meta.env.VITE_API_URL ||
-  (import.meta.env.DEV ? "http://localhost:3001" : "");
+const API_URL = import.meta.env.VITE_API_URL || "/api";
 
-async function request(path, options) {
-  if (!API_URL) {
-    throw new Error("API não configurada para esta publicação.");
-  }
-
+async function request(path, options = {}) {
   const response = await fetch(`${API_URL}${path}`, {
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     ...options,
   });
 
+  if (response.status === 204) return null;
+
+  const payload = await response.json();
   if (!response.ok) {
-    throw new Error(
-      `Não foi possível acessar o serviço (HTTP ${response.status}).`,
+    const error = new Error(
+      payload.error || `Não foi possível acessar o serviço (HTTP ${response.status}).`,
     );
+    error.status = response.status;
+    throw error;
   }
-
-  return response.status === 204 ? null : response.json();
+  return payload;
 }
 
-export async function registerUser({ name, email, password }) {
-  const normalizedEmail = email.trim().toLowerCase();
-  const existingUsers = await request(
-    `/users?email=${encodeURIComponent(normalizedEmail)}`,
-  );
-
-  if (existingUsers.length > 0) {
-    throw new Error("Este e-mail já está cadastrado.");
-  }
-
-  return request("/users", {
+export async function registerUser(credentials) {
+  const { user } = await request("/auth/register", {
     method: "POST",
-    body: JSON.stringify({
-      name: name.trim(),
-      email: normalizedEmail,
-      password,
-    }),
+    body: JSON.stringify(credentials),
   });
+  return user;
 }
 
-export async function loginUser({ email, password }) {
-  const normalizedEmail = email.trim().toLowerCase();
-  const users = await request(
-    `/users?email=${encodeURIComponent(normalizedEmail)}&password=${encodeURIComponent(password)}`,
-  );
-
-  if (users.length === 0) {
-    throw new Error("E-mail ou senha não conferem.");
-  }
-
-  const { id, name, email: userEmail } = users[0];
-  return { id, name, email: userEmail };
+export async function loginUser(credentials) {
+  const { user } = await request("/auth/login", {
+    method: "POST",
+    body: JSON.stringify(credentials),
+  });
+  return user;
 }
 
-export function getUserSubnetworks(userId) {
-  return request(
-    `/subnetworks?userId=${encodeURIComponent(userId)}&_sort=createdAt&_order=desc`,
-  );
+export async function getCurrentUser() {
+  const { user } = await request("/auth/me");
+  return user;
 }
 
-export function saveSubnetwork(userId, subnetwork) {
+export function logoutUser() {
+  return request("/auth/logout", { method: "POST" });
+}
+
+export function getSubnetworks() {
+  return request("/subnetworks");
+}
+
+export function saveSubnetwork(subnetwork) {
   return request("/subnetworks", {
     method: "POST",
-    body: JSON.stringify({
-      ...subnetwork,
-      userId,
-      createdAt: new Date().toISOString(),
-    }),
+    body: JSON.stringify(subnetwork),
   });
 }
 
 export function updateSubnetwork(id, subnetwork) {
   return request(`/subnetworks/${encodeURIComponent(id)}`, {
     method: "PATCH",
-    body: JSON.stringify({
-      ...subnetwork,
-      updatedAt: new Date().toISOString(),
-    }),
+    body: JSON.stringify(subnetwork),
   });
 }
 

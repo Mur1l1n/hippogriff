@@ -3,7 +3,9 @@ import "./styles.css";
 import { AuthDialog } from "./features/ipv4/components/AuthDialog";
 import {
   deleteSubnetwork,
-  getUserSubnetworks,
+  getCurrentUser,
+  getSubnetworks,
+  logoutUser,
   saveSubnetwork,
   updateSubnetwork,
 } from "./features/ipv4/ipv4Api";
@@ -19,13 +21,7 @@ const getCurrentPage = () => {
 
 function App() {
   const [page, setPage] = useState(getCurrentPage);
-  const [user, setUser] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("hippogriff-user"));
-    } catch {
-      return null;
-    }
-  });
+  const [user, setUser] = useState(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [subnetworks, setSubnetworks] = useState([]);
   const [saveMessage, setSaveMessage] = useState("");
@@ -37,15 +33,26 @@ function App() {
   }, []);
 
   useEffect(() => {
+    let active = true;
+    getCurrentUser()
+      .then((authenticatedUser) => active && setUser(authenticatedUser))
+      .catch((error) => {
+        if (active && error.status !== 401) setSaveMessage(error.message);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
     if (!user) {
-      localStorage.removeItem("hippogriff-user");
       setSubnetworks([]);
       return undefined;
     }
 
-    localStorage.setItem("hippogriff-user", JSON.stringify(user));
     let active = true;
-    getUserSubnetworks(user.id)
+    getSubnetworks()
       .then((items) => active && setSubnetworks(items))
       .catch((error) => active && setSaveMessage(error.message));
 
@@ -62,8 +69,8 @@ function App() {
 
     setSaveMessage("");
     try {
-      await saveSubnetwork(user.id, configuration);
-      setSubnetworks(await getUserSubnetworks(user.id));
+      await saveSubnetwork(configuration);
+      setSubnetworks(await getSubnetworks());
       setSaveMessage("Configuração salva na sua conta.");
     } catch (error) {
       setSaveMessage(error.message);
@@ -74,7 +81,7 @@ function App() {
     setSaveMessage("");
     try {
       await updateSubnetwork(id, configuration);
-      setSubnetworks(await getUserSubnetworks(user.id));
+      setSubnetworks(await getSubnetworks());
       setSaveMessage("Sub-rede atualizada.");
     } catch (error) {
       setSaveMessage(error.message);
@@ -86,16 +93,21 @@ function App() {
     setSaveMessage("");
     try {
       await deleteSubnetwork(id);
-      setSubnetworks(await getUserSubnetworks(user.id));
+      setSubnetworks(await getSubnetworks());
       setSaveMessage("Sub-rede removida.");
     } catch (error) {
       setSaveMessage(error.message);
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("hippogriff-user");
-    setUser(null);
+  const handleLogout = async () => {
+    setSaveMessage("");
+    try {
+      await logoutUser();
+      setUser(null);
+    } catch (error) {
+      setSaveMessage(error.message);
+    }
   };
 
   return (
