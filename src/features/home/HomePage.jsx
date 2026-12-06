@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 const workflow = [
   {
     number: "01",
@@ -32,9 +34,9 @@ export function HomePage() {
             HIPPOGRIFF ajuda você a dimensionar endereços IPv4, distribuir
             sub-redes e organizar VLANs em um único fluxo guiado.
           </p>
-          <a className="button button-primary" href="#workspace">
+          <Link className="button button-primary" to="/workspace">
             Abrir workspace <span aria-hidden="true">→</span>
-          </a>
+          </Link>
         </div>
         <div
           className="hero-visual"
@@ -114,9 +116,9 @@ export function HomePage() {
             </article>
           ))}
         </div>
-        <a className="workspace-link" href="#workspace">
+        <Link className="workspace-link" to="/workspace">
           Começar um planejamento <span aria-hidden="true">→</span>
-        </a>
+        </Link>
       </section>
     </main>
   );

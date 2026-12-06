@@ -33,12 +33,15 @@ O site foi usado como referência por oferecer uma calculadora de sub-redes dire
 
 ## Páginas e Telas da Aplicação
 
-A aplicação tem duas páginas principais, Início e Workspace, acessíveis pela navegação superior.
+A aplicação tem três páginas acessíveis pela navegação superior.
 
 - **Início:** explica a finalidade da ferramenta e apresenta o fluxo de planejamento.
 - **Mapa e resultados:** apresenta blocos alocados, espaço livre, CIDR, faixa de hosts, broadcast e capacidade por segmento.
 - **Workspace:** guia a definição da rede-base e a distribuição de sub-redes VLSM associadas a VLANs.
+- **Sub-redes:** lista e permite manter os planejamentos salvos na conta.
 - **Navegação responsiva:** o layout se adapta a desktop, tablet e dispositivos móveis.
+
+As páginas possuem URLs próprias: `/` (Início), `/workspace` (Workspace) e `/subnetworks` (Sub-redes). O frontend usa React Router; a API Express é independente e responde em JSON sob `/api`.
 
 ## Funcionalidades Presentes Atualmente
 
@@ -85,7 +88,7 @@ Requer Node.js 20 ou superior e npm. Instale as dependências, configure o banco
 
 ```bash
 npm install
-npm run db:migrate -- --name init
+npm run db:migrate
 npm run api
 npm run dev
 ```
@@ -95,9 +98,12 @@ Antes da migração, copie `.env.example` para `.env`. O Vite abre a aplicação
 ### Estrutura do projeto
 
 - `src/`: aplicação React, organizada por funcionalidades.
-- `server/`: API Express, autenticação e acesso ao banco.
+- `server/`: API Express independente do frontend; `server/routes/` separa endpoints de autenticação e sub-redes, e as respostas são JSON.
+- `src/features/`: páginas e lógica de interface agrupadas por funcionalidade; `src/features/ipv4/ipv4Api.js` consome a API.
 - `prisma/`: schema e migrações versionadas do banco de dados.
 - `public/static/`: arquivos estáticos servidos pelo Vite.
+
+O frontend e a API rodam em processos separados durante o desenvolvimento. O Vite encaminha `/api` para o backend; em produção, configure `VITE_API_URL` com a URL base da API.
 
 ### Contas e sub-redes
 

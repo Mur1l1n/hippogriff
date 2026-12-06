@@ -42,6 +42,16 @@ const makeAuthenticatedApp = (prisma, userId = "user-1") => {
 };
 
 describe("Express API", () => {
+  it("exposes a JSON health endpoint", async () => {
+    const app = createApp({ prisma: makePrisma(), environment });
+
+    const response = await request(app).get("/api/health");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ status: "ok" });
+    expect(response.headers["content-type"]).toMatch(/application\/json/);
+  });
+
   it("registers an account with a password hash and an HttpOnly session cookie", async () => {
     const prisma = makePrisma();
     prisma.user.create.mockImplementation(async ({ data }) => ({

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link, NavLink } from "react-router-dom";
 import "./styles.css";
 import { AuthDialog } from "./features/ipv4/components/AuthDialog";
 import {
@@ -9,28 +10,13 @@ import {
   saveSubnetwork,
   updateSubnetwork,
 } from "./features/ipv4/ipv4Api";
-import { HomePage } from "./features/home/HomePage";
-import { SubnetworkDetails } from "./features/workspace/SubnetworkDetails";
-import { NetworkWorkspace } from "./features/workspace/NetworkWorkspace";
-
-const getCurrentPage = () => {
-  if (window.location.hash === "#workspace") return "workspace";
-  if (window.location.hash === "#details") return "details";
-  return "home";
-};
+import { AppRoutes } from "./routes/AppRoutes";
 
 function App() {
-  const [page, setPage] = useState(getCurrentPage);
   const [user, setUser] = useState(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [subnetworks, setSubnetworks] = useState([]);
   const [saveMessage, setSaveMessage] = useState("");
-
-  useEffect(() => {
-    const syncPage = () => setPage(getCurrentPage());
-    window.addEventListener("hashchange", syncPage);
-    return () => window.removeEventListener("hashchange", syncPage);
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -113,39 +99,40 @@ function App() {
   return (
     <div className="app-shell app-shell-page">
       <header className="site-header">
-        <a className="site-brand" href="#home" aria-label="HIPPOGRIFF início">
+        <Link className="site-brand" to="/" aria-label="HIPPOGRIFF início">
           <span className="site-brand-mark">
             <img src={`${import.meta.env.BASE_URL}static/logo.png`} alt="" />
           </span>
           <span>
             HIPPOGRIFF<span className="brand-period">.</span>
           </span>
-        </a>
+        </Link>
         <nav className="site-nav" aria-label="Navegação principal">
-          <a
-            className={
-              page === "home" ? "site-nav-link active" : "site-nav-link"
+          <NavLink
+            className={({ isActive }) =>
+              isActive ? "site-nav-link active" : "site-nav-link"
             }
-            href="#home"
+            to="/"
+            end
           >
             Início
-          </a>
-          <a
-            className={
-              page === "workspace" ? "site-nav-link active" : "site-nav-link"
+          </NavLink>
+          <NavLink
+            className={({ isActive }) =>
+              isActive ? "site-nav-link active" : "site-nav-link"
             }
-            href="#workspace"
+            to="/workspace"
           >
             Workspace
-          </a>
-          <a
-            className={
-              page === "details" ? "site-nav-link active" : "site-nav-link"
+          </NavLink>
+          <NavLink
+            className={({ isActive }) =>
+              isActive ? "site-nav-link active" : "site-nav-link"
             }
-            href="#details"
+            to="/subnetworks"
           >
             Sub-redes
-          </a>
+          </NavLink>
         </nav>
         <div className="site-account">
           {user ? (
@@ -163,29 +150,19 @@ function App() {
         </div>
       </header>
 
-      {page === "workspace" ? (
-        <NetworkWorkspace
-          user={user}
-          saveMessage={saveMessage}
-          onRequestLogin={() => setAuthOpen(true)}
-          onSave={handleSaveSubnetwork}
-        />
-      ) : page === "details" ? (
-        <SubnetworkDetails
-          user={user}
-          subnetworks={subnetworks}
-          saveMessage={saveMessage}
-          onRequestLogin={() => setAuthOpen(true)}
-          onUpdate={handleUpdateSubnetwork}
-          onDelete={handleDeleteSubnetwork}
-        />
-      ) : (
-        <HomePage />
-      )}
+      <AppRoutes
+        user={user}
+        subnetworks={subnetworks}
+        saveMessage={saveMessage}
+        onRequestLogin={() => setAuthOpen(true)}
+        onSave={handleSaveSubnetwork}
+        onUpdate={handleUpdateSubnetwork}
+        onDelete={handleDeleteSubnetwork}
+      />
 
       <footer className="site-footer">
         <span>HIPPOGRIFF · Planejamento visual de redes IPv4</span>
-        <a href="#workspace">Abrir workspace →</a>
+        <Link to="/workspace">Abrir workspace →</Link>
       </footer>
 
       <AuthDialog

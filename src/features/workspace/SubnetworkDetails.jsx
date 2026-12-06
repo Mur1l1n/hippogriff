@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { calculateIPv4Network, parseCidrOrMask } from "../ipv4/ipv4Utils";
 import { allocateVlsm } from "../ipv4/vlsmUtils";
 
@@ -146,9 +147,9 @@ export function SubnetworkDetails({
             Conclua um planejamento na workspace e salve-o para consultar os
             detalhes aqui.
           </p>
-          <a className="button button-primary" href="#workspace">
+          <Link className="button button-primary" to="/workspace">
             Abrir workspace
-          </a>
+          </Link>
         </section>
       ) : (
         <div className="subnetwork-detail-list">
