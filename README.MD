@@ -7,7 +7,7 @@
 - **Ideia e objetivo:** centralizar o planejamento de uma rede IPv4 em um fluxo: definir a rede-base, segmentar por necessidade e associar VLANs, com exportação para documentação e ferramentas posteriores.
 - **Público-alvo:** estudantes, pessoas desenvolvedoras e profissionais de redes que precisam consultar ou organizar endereçamento IPv4 e subdivisão de redes.
 - **Problema:** ferramentas de rede baseadas em terminal/CLI exigem familiaridade com comandos, sintaxe e leitura de saídas textuais. Isso pode tornar a consulta de máscaras, faixas de hosts e distribuição de sub-redes menos visual e mais difícil de revisar.
-- **Solução e valor:** o HIPPOGRIFF apresenta os cálculos e as alocações em uma workspace sequencial, incluindo mapa de ocupação, faixas de hosts, VLANs e arquivos exportáveis para facilitar revisão e implementação.
+- **Solução e valor:** o HIPPOGRIFF apresenta os cálculos e as alocações em uma página sequencial, incluindo mapa de ocupação, faixas de hosts, VLANs e arquivos exportáveis para facilitar revisão e implementação.
 
 ## Benchmarking
 
@@ -33,26 +33,27 @@ O site foi usado como referência por oferecer uma calculadora de sub-redes dire
 
 ## Páginas e Telas da Aplicação
 
-A aplicação tem três páginas acessíveis pela navegação superior.
+A aplicação tem páginas acessíveis pela navegação superior.
 
 - **Início:** explica a finalidade da ferramenta e apresenta o fluxo de planejamento.
+- **Cálculos:** guia a definição da rede-base e a distribuição de sub-redes VLSM associadas a VLANs.
+- **Workspace:** espaço mantido vazio para uso futuro.
 - **Mapa e resultados:** apresenta blocos alocados, espaço livre, CIDR, faixa de hosts, broadcast e capacidade por segmento.
-- **Workspace:** guia a definição da rede-base e a distribuição de sub-redes VLSM associadas a VLANs.
 - **Sub-redes:** lista e permite manter os planejamentos salvos na conta.
 - **Navegação responsiva:** o layout se adapta a desktop, tablet e dispositivos móveis.
 
-As páginas possuem URLs próprias: `/` (Início), `/workspace` (Workspace) e `/subnetworks` (Sub-redes). O frontend usa React Router; a API Express é independente e responde em JSON sob `/api`.
+As páginas possuem URLs próprias: `/` (Início), `/calculations` (Cálculos), `/workspace` (Workspace) e `/subnetworks` (Sub-redes). O frontend usa React Router; a API Express é independente e responde em JSON sob `/api`.
 
 ## Funcionalidades Presentes Atualmente
 
-- [x] Página inicial explicativa com acesso à workspace.
+- [x] Página inicial explicativa com acesso aos cálculos.
 - [x] Cálculo IPv4 sob demanda, com entrada de CIDR/máscara ou apenas quantidade de hosts.
 - [x] Alocação VLSM na rede-base, com validação de capacidade e VLAN IDs únicos.
 - [x] Mapa visual de ocupação, faixas de hosts e broadcast por segmento.
 - [x] Exportação do plano em JSON e do diagrama Mermaid (`.mmd`).
-- [x] Navegação responsiva entre Início e Workspace.
+- [x] Navegação responsiva entre Início e Cálculos.
 
-> O diagrama ilustrativo da página inicial é um exemplo visual. O mapa, a alocação VLSM/VLAN e os arquivos exportados na workspace são calculados a partir das entradas do usuário.
+> O diagrama ilustrativo da página inicial é um exemplo visual. O mapa, a alocação VLSM/VLAN e os arquivos exportados na página Cálculos são calculados a partir das entradas do usuário.
 
 ## Funcionalidades Planejadas
 
@@ -77,7 +78,7 @@ Nas próximas etapas, a ferramenta poderá integrar inventário e configuraçõe
 ## Formatos e Integrações de Rede
 
 - **JSON (`.json`):** formato canônico atual para guardar a rede-base, os segmentos e as VLANs; fácil de validar, versionar e consumir por scripts ou APIs.
-- **Mermaid (`.mmd`):** diagrama textual exportado pela workspace; pode ser renderizado e editado no Mermaid Live Editor e em outras ferramentas compatíveis.
+- **Mermaid (`.mmd`):** diagrama textual exportado pela página Cálculos; pode ser renderizado e editado no Mermaid Live Editor e em outras ferramentas compatíveis.
 - **draw.io (`.drawio`):** boa evolução quando for necessário posicionar ícones, portas, switches e enlaces manualmente; o formato é XML do diagrams.net.
 - **Configuração de equipamento:** gerar CLI apenas após selecionar fabricante, família e versão (por exemplo Cisco IOS, Aruba AOS-CX ou Juniper Junos). Não há um arquivo de comandos universal para todos os switches.
 - **Inventário/IPAM:** integração futura com NetBox pode transformar o plano validado em prefixos e VLANs rastreáveis.

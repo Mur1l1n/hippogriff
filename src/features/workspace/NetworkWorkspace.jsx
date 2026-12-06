@@ -111,10 +111,10 @@ export function NetworkWorkspace({
       <section className="workspace-heading">
         <div>
           <p className="kicker">
-            <span className="kicker-line"></span> Workspace de planejamento
+            <span className="kicker-line"></span> Cálculos de rede
           </p>
           <h1>
-            Monte sua rede<span className="yellow-dot">.</span>
+            Calcule sua rede<span className="yellow-dot">.</span>
           </h1>
           <p className="lead">
             Defina o espaço de endereçamento e depois distribua-o entre suas

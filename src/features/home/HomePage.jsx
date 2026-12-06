@@ -34,8 +34,8 @@ export function HomePage() {
             HIPPOGRIFF ajuda você a dimensionar endereços IPv4, distribuir
             sub-redes e organizar VLANs em um único fluxo guiado.
           </p>
-          <Link className="button button-primary" to="/workspace">
-            Abrir workspace <span aria-hidden="true">→</span>
+          <Link className="button button-primary" to="/calculations">
+            Abrir cálculos <span aria-hidden="true">→</span>
           </Link>
         </div>
         <div
@@ -116,8 +116,8 @@ export function HomePage() {
             </article>
           ))}
         </div>
-        <Link className="workspace-link" to="/workspace">
-          Começar um planejamento <span aria-hidden="true">→</span>
+        <Link className="workspace-link" to="/calculations">
+          Começar um cálculo <span aria-hidden="true">→</span>
         </Link>
       </section>
     </main>

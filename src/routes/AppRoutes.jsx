@@ -16,7 +16,7 @@ export function AppRoutes({
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route
-        path="/workspace"
+        path="/calculations"
         element={
           <NetworkWorkspace
             user={user}
@@ -25,6 +25,10 @@ export function AppRoutes({
             onSave={onSave}
           />
         }
+      />
+      <Route
+        path="/workspace"
+        element={<main className="workspace-page" aria-label="Workspace vazio" />}
       />
       <Route
         path="/subnetworks"

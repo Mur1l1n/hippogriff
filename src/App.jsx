@@ -121,6 +121,14 @@ function App() {
             className={({ isActive }) =>
               isActive ? "site-nav-link active" : "site-nav-link"
             }
+            to="/calculations"
+          >
+            Cálculos
+          </NavLink>
+          <NavLink
+            className={({ isActive }) =>
+              isActive ? "site-nav-link active" : "site-nav-link"
+            }
             to="/workspace"
           >
             Workspace
@@ -162,7 +170,7 @@ function App() {
 
       <footer className="site-footer">
         <span>HIPPOGRIFF · Planejamento visual de redes IPv4</span>
-        <Link to="/workspace">Abrir workspace →</Link>
+        <Link to="/calculations">Abrir cálculos →</Link>
       </footer>
 
       <AuthDialog

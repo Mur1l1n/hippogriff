@@ -144,11 +144,11 @@ export function SubnetworkDetails({
         <section className="panel detail-empty-state">
           <h2>Nenhuma sub-rede salva</h2>
           <p>
-            Conclua um planejamento na workspace e salve-o para consultar os
+            Conclua um cálculo e salve o planejamento para consultar os
             detalhes aqui.
           </p>
-          <Link className="button button-primary" to="/workspace">
-            Abrir workspace
+          <Link className="button button-primary" to="/calculations">
+            Abrir cálculos
           </Link>
         </section>
       ) : (
