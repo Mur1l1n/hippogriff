@@ -6,6 +6,9 @@
     "backend",
     "frontend"
   ],
+  "overrides": {
+    "effect": "^3.22.4"
+  },
   "scripts": {
     "dev": "npm run dev --workspace frontend",
     "api": "npm run dev --workspace backend",

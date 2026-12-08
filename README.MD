@@ -85,7 +85,7 @@ Nas próximas etapas, a ferramenta poderá integrar inventário e configuraçõe
 
 ## Como Executar
 
-Requer Node.js 20 ou superior e npm. Instale as dependências, configure o banco e execute o frontend e a API em terminais separados:
+Requer Node.js 20.19 ou superior e npm. Instale as dependências, configure o banco e execute o frontend e a API em terminais separados:
 
 ```bash
 npm install
