@@ -2,31 +2,18 @@
   "name": "hippogriff",
   "private": true,
   "version": "1.0.0",
-  "type": "module",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
   "scripts": {
-    "dev": "vite",
-    "api": "node --watch server/index.js",
-    "start:api": "node server/index.js",
-    "db:migrate": "prisma migrate dev",
-    "db:deploy": "prisma migrate deploy",
-    "build": "vite build",
-    "preview": "vite preview",
-    "test": "vitest run"
-  },
-  "dependencies": {
-    "@prisma/client": "^6.19.3",
-    "cors": "^2.8.6",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-router-dom": "^7.18.7"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.1",
-    "prisma": "^6.19.3",
-    "supertest": "^7.3.2",
-    "vite": "^5.4.10",
-    "vitest": "^2.1.8"
+    "dev": "npm run dev --workspace frontend",
+    "api": "npm run dev --workspace backend",
+    "start:api": "npm run start --workspace backend",
+    "db:migrate": "npm run db:migrate --workspace backend",
+    "db:deploy": "npm run db:deploy --workspace backend",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspace frontend",
+    "preview": "npm run preview --workspace frontend"
   }
 }

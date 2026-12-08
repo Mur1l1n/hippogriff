@@ -1,99 +1,21 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import "./styles.css";
 import { AuthDialog } from "./features/ipv4/components/AuthDialog";
-import {
-  deleteSubnetwork,
-  getCurrentUser,
-  getSubnetworks,
-  logoutUser,
-  saveSubnetwork,
-  updateSubnetwork,
-} from "./features/ipv4/ipv4Api";
+import { useAccount } from "./features/account/hooks/useAccount";
 import { AppRoutes } from "./routes/AppRoutes";
 
 function App() {
-  const [user, setUser] = useState(null);
   const [authOpen, setAuthOpen] = useState(false);
-  const [subnetworks, setSubnetworks] = useState([]);
-  const [saveMessage, setSaveMessage] = useState("");
+  const account = useAccount();
+  const { user, subnetworks, saveMessage } = account;
 
-  useEffect(() => {
-    let active = true;
-    getCurrentUser()
-      .then((authenticatedUser) => active && setUser(authenticatedUser))
-      .catch((error) => {
-        if (active && error.status !== 401) setSaveMessage(error.message);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!user) {
-      setSubnetworks([]);
-      return undefined;
-    }
-
-    let active = true;
-    getSubnetworks()
-      .then((items) => active && setSubnetworks(items))
-      .catch((error) => active && setSaveMessage(error.message));
-
-    return () => {
-      active = false;
-    };
-  }, [user]);
-
-  const handleSaveSubnetwork = async (configuration) => {
+  const handleSaveSubnetwork = (configuration) => {
     if (!user) {
       setAuthOpen(true);
       return;
     }
-
-    setSaveMessage("");
-    try {
-      await saveSubnetwork(configuration);
-      setSubnetworks(await getSubnetworks());
-      setSaveMessage("Configuração salva na sua conta.");
-    } catch (error) {
-      setSaveMessage(error.message);
-    }
-  };
-
-  const handleUpdateSubnetwork = async (id, configuration) => {
-    setSaveMessage("");
-    try {
-      await updateSubnetwork(id, configuration);
-      setSubnetworks(await getSubnetworks());
-      setSaveMessage("Sub-rede atualizada.");
-    } catch (error) {
-      setSaveMessage(error.message);
-      throw error;
-    }
-  };
-
-  const handleDeleteSubnetwork = async (id) => {
-    setSaveMessage("");
-    try {
-      await deleteSubnetwork(id);
-      setSubnetworks(await getSubnetworks());
-      setSaveMessage("Sub-rede removida.");
-    } catch (error) {
-      setSaveMessage(error.message);
-    }
-  };
-
-  const handleLogout = async () => {
-    setSaveMessage("");
-    try {
-      await logoutUser();
-      setUser(null);
-    } catch (error) {
-      setSaveMessage(error.message);
-    }
+    return account.save(configuration);
   };
 
   return (
@@ -151,7 +73,7 @@ function App() {
           <button
             className="account-button"
             type="button"
-            onClick={user ? handleLogout : () => setAuthOpen(true)}
+            onClick={user ? account.logout : () => setAuthOpen(true)}
           >
             {user ? "Sair" : "Entrar"}
           </button>
@@ -164,8 +86,8 @@ function App() {
         saveMessage={saveMessage}
         onRequestLogin={() => setAuthOpen(true)}
         onSave={handleSaveSubnetwork}
-        onUpdate={handleUpdateSubnetwork}
-        onDelete={handleDeleteSubnetwork}
+        onUpdate={account.update}
+        onDelete={account.remove}
       />
 
       <footer className="site-footer">
@@ -176,10 +98,8 @@ function App() {
       <AuthDialog
         isOpen={authOpen}
         onClose={() => setAuthOpen(false)}
-        onAuthenticated={(authenticatedUser) => {
-          setUser(authenticatedUser);
-          setAuthOpen(false);
-        }}
+        onAuthenticate={account.authenticate}
+        onAuthenticated={() => setAuthOpen(false)}
       />
     </div>
   );

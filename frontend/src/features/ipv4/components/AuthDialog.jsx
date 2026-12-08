@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { loginUser, registerUser } from '../ipv4Api';
 
-export function AuthDialog({ isOpen, onClose, onAuthenticated }) {
+export function AuthDialog({ isOpen, onClose, onAuthenticate, onAuthenticated }) {
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
@@ -15,9 +14,7 @@ export function AuthDialog({ isOpen, onClose, onAuthenticated }) {
     setBusy(true);
 
     try {
-      const user = mode === 'register'
-        ? await registerUser(form)
-        : await loginUser(form);
+      const user = await onAuthenticate(form, mode);
       const sessionUser = { id: user.id, name: user.name, email: user.email };
       onAuthenticated(sessionUser);
     } catch (requestError) {

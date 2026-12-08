@@ -30,11 +30,11 @@ jobs:
       - name: Build
         run: npm run build
       - name: Configure SPA fallback
-        run: cp dist/index.html dist/404.html
+        run: cp frontend/dist/index.html frontend/dist/404.html
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: frontend/dist
 
   deploy:
     environment:

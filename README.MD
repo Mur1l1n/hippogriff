@@ -25,7 +25,7 @@ O site foi usado como referência por oferecer uma calculadora de sub-redes dire
 
 ## Documentação e Recursos
 
-- **Aplicação:** [Abrir a interface](index.html)
+- **Aplicação:** [Abrir a interface](frontend/index.html)
 - **Código-fonte:** este repositório
 - **Protótipos e design:** ainda não publicados neste repositório
 - **Workflow/Kanban:** ainda não publicado neste repositório
@@ -89,22 +89,24 @@ Requer Node.js 20 ou superior e npm. Instale as dependências, configure o banco
 
 ```bash
 npm install
+cp backend/.env.example backend/.env
 npm run db:migrate
 npm run api
 npm run dev
 ```
 
-Antes da migração, copie `.env.example` para `.env`. O Vite abre a aplicação em `http://localhost:5173` e encaminha `/api` para o Express na porta `3001`. O Prisma cria o banco SQLite em `prisma/dev.db`.
+O npm instala as dependências dos dois workspaces. O Vite abre a aplicação em `http://localhost:5173` e encaminha `/api` para o Express na porta `3001`. O Prisma cria o banco SQLite em `backend/prisma/dev.db`. O arquivo `frontend/.env.example` documenta a configuração opcional de `VITE_API_URL` para quando frontend e API estiverem em origens diferentes.
 
 ### Estrutura do projeto
 
-- `src/`: aplicação React, organizada por funcionalidades.
-- `server/`: API Express independente do frontend; `server/routes/` separa endpoints de autenticação e sub-redes, e as respostas são JSON.
-- `src/features/`: páginas e lógica de interface agrupadas por funcionalidade; `src/features/ipv4/ipv4Api.js` consome a API.
-- `prisma/`: schema e migrações versionadas do banco de dados.
-- `public/static/`: arquivos estáticos servidos pelo Vite.
+- `backend/`: workspace da API Express e do Prisma. Em `backend/src/`, as rotas encaminham para controllers, services concentram regras de negócio, models encapsulam o acesso ao Prisma e middlewares cuidam de autenticação, validação e erros.
+- `backend/prisma/`: schema e migrações versionadas do banco de dados.
+- `frontend/`: workspace React + Vite, com suas dependências, configuração e arquivos públicos.
+- `frontend/src/features/`: páginas, componentes e hooks organizados por funcionalidade; `frontend/src/features/account/services/accountService.js` agrupa as operações de conta e planejamentos salvos.
+- `frontend/src/services/http.js`: wrapper comum de comunicação HTTP e tratamento de erros.
+- Os workspaces têm `package.json` e exemplos de ambiente próprios; a raiz mantém os comandos npm e o lockfile compartilhados.
 
-O frontend e a API rodam em processos separados durante o desenvolvimento. O Vite encaminha `/api` para o backend; em produção, configure `VITE_API_URL` com a URL base da API.
+O frontend e a API rodam em processos separados durante o desenvolvimento. O Vite encaminha `/api` para o backend; em produção, configure `VITE_API_URL` no frontend com a URL base da API.
 
 ### Contas e sub-redes
 
@@ -113,4 +115,4 @@ O frontend e a API rodam em processos separados durante o desenvolvimento. O Vit
 - As senhas são derivadas com `scrypt`; o navegador não recebe nem armazena a senha. A tabela de sessões guarda apenas o hash do token de sessão.
 - Para publicar frontend e API em origens diferentes, configure `VITE_API_URL` com a URL da API terminando em `/api`, defina `FRONTEND_ORIGIN` no backend e use HTTPS com `COOKIE_SAME_SITE=none` e `COOKIE_SECURE=true`. Para desenvolvimento local, o proxy do Vite evita essa configuração.
 
-Para verificar o projeto, execute `npm test` e `npm run build`.
+Para verificar o projeto, execute `npm test` e `npm run build` na raiz. Os testes e dependências permanecem separados por workspace.

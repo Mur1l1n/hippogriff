@@ -1,0 +1,210 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import request from "supertest";
+import { createApp } from "../src/app.js";
+import { hashPassword, verifyPassword } from "../src/passwords.js";
+
+const models = vi.hoisted(() => ({
+  createUser: vi.fn(),
+  findUserByEmail: vi.fn(),
+  createSessionRecord: vi.fn(),
+  findSessionByTokenHash: vi.fn(),
+  deleteSession: vi.fn(),
+  deleteSessionsByTokenHash: vi.fn(),
+  findSubnetworksByUser: vi.fn(),
+  createSubnetwork: vi.fn(),
+  findOwnedSubnetwork: vi.fn(),
+  updateSubnetwork: vi.fn(),
+  deleteOwnedSubnetwork: vi.fn(),
+}));
+
+vi.mock("../src/models/user.model.js", () => ({
+  createUser: models.createUser,
+  findUserByEmail: models.findUserByEmail,
+}));
+vi.mock("../src/models/session.model.js", () => ({
+  createSessionRecord: models.createSessionRecord,
+  findSessionByTokenHash: models.findSessionByTokenHash,
+  deleteSession: models.deleteSession,
+  deleteSessionsByTokenHash: models.deleteSessionsByTokenHash,
+}));
+vi.mock("../src/models/subnetwork.model.js", () => ({
+  findSubnetworksByUser: models.findSubnetworksByUser,
+  createSubnetwork: models.createSubnetwork,
+  findOwnedSubnetwork: models.findOwnedSubnetwork,
+  updateSubnetwork: models.updateSubnetwork,
+  deleteOwnedSubnetwork: models.deleteOwnedSubnetwork,
+}));
+
+const environment = {
+  FRONTEND_ORIGIN: "http://localhost:5173",
+  NODE_ENV: "test",
+  COOKIE_SECURE: "false",
+  COOKIE_SAME_SITE: "lax",
+};
+
+const authCookie = "hippogriff_session=test-session-token";
+
+const makeAuthenticatedApp = (userId = "user-1") => {
+  models.findSessionByTokenHash.mockResolvedValue({
+    id: "session-1",
+    expiresAt: new Date(Date.now() + 60_000),
+    user: { id: userId, name: "Ana", email: "ana@example.com" },
+  });
+  return createApp({ environment });
+};
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  models.createUser.mockImplementation(async ({ name, email }) => ({
+    id: "user-1",
+    name,
+    email,
+  }));
+  models.createSessionRecord.mockResolvedValue({});
+  models.findUserByEmail.mockResolvedValue(null);
+  models.findSessionByTokenHash.mockResolvedValue(null);
+  models.deleteSession.mockResolvedValue({});
+  models.deleteSessionsByTokenHash.mockResolvedValue({ count: 1 });
+  models.findSubnetworksByUser.mockResolvedValue([]);
+  models.createSubnetwork.mockResolvedValue({ id: "sub-1" });
+  models.findOwnedSubnetwork.mockResolvedValue({ id: "sub-1" });
+  models.updateSubnetwork.mockResolvedValue({ id: "sub-1" });
+  models.deleteOwnedSubnetwork.mockResolvedValue({ count: 1 });
+});
+
+describe("Express API", () => {
+  it("exposes a JSON health endpoint", async () => {
+    const app = createApp({ environment });
+
+    const response = await request(app).get("/api/health");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ status: "ok" });
+    expect(response.headers["content-type"]).toMatch(/application\/json/);
+  });
+
+  it("registers an account with a password hash and an HttpOnly session cookie", async () => {
+    const app = createApp({ environment });
+
+    const response = await request(app).post("/api/auth/register").send({
+      name: "  Ana  ",
+      email: " ANA@example.com ",
+      password: "a-strong-password",
+    });
+
+    expect(response.status).toBe(201);
+    expect(response.body.user).toEqual({
+      id: "user-1",
+      name: "Ana",
+      email: "ana@example.com",
+    });
+    const [{ passwordHash, ...createdUser }] = models.createUser.mock.calls[0];
+    expect(createdUser).toEqual({
+      name: "Ana",
+      email: "ana@example.com",
+    });
+    expect(passwordHash).not.toContain("a-strong-password");
+    expect(await verifyPassword("a-strong-password", passwordHash)).toBe(true);
+    expect(models.createSessionRecord).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: "user-1" }),
+    );
+    expect(response.headers["set-cookie"][0]).toContain("HttpOnly");
+    expect(response.body.user).not.toHaveProperty("passwordHash");
+  });
+
+  it("rejects passwords that are too short before creating the user", async () => {
+    const app = createApp({ environment });
+
+    const response = await request(app).post("/api/auth/register").send({
+      name: "Ana",
+      email: "ana@example.com",
+      password: "short",
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({
+      status: "error",
+      message: expect.any(String),
+    });
+    expect(models.createUser).not.toHaveBeenCalled();
+  });
+
+  it("rejects an incorrect password with a generic login message", async () => {
+    models.findUserByEmail.mockResolvedValue({
+      id: "user-1",
+      name: "Ana",
+      email: "ana@example.com",
+      passwordHash: await hashPassword("correct-password"),
+    });
+    const app = createApp({ environment });
+
+    const response = await request(app).post("/api/auth/login").send({
+      email: "ana@example.com",
+      password: "wrong-password",
+    });
+
+    expect(response.status).toBe(401);
+    expect(response.body.message).toBe("E-mail ou senha não conferem.");
+    expect(models.createSessionRecord).not.toHaveBeenCalled();
+  });
+
+  it("loads the current user from the server-side session", async () => {
+    const app = makeAuthenticatedApp();
+
+    const response = await request(app)
+      .get("/api/auth/me")
+      .set("Cookie", authCookie);
+
+    expect(response.status).toBe(200);
+    expect(response.body.user).toEqual({
+      id: "user-1",
+      name: "Ana",
+      email: "ana@example.com",
+    });
+  });
+
+  it("lists subnetwork records scoped to the authenticated user", async () => {
+    const app = makeAuthenticatedApp("user-7");
+
+    const response = await request(app)
+      .get("/api/subnetworks")
+      .set("Cookie", authCookie);
+
+    expect(response.status).toBe(200);
+    expect(models.findSubnetworksByUser).toHaveBeenCalledWith("user-7");
+  });
+
+  it("does not allow a user to edit another user's subnetwork", async () => {
+    models.findOwnedSubnetwork.mockResolvedValue(null);
+    const app = makeAuthenticatedApp("user-7");
+
+    const response = await request(app)
+      .patch("/api/subnetworks/owned-by-someone-else")
+      .set("Cookie", authCookie)
+      .send({
+        name: "Plano",
+        ipv4: "192.168.1.0",
+        cidr: 24,
+        requiredHosts: 10,
+        result: {},
+        requirements: [],
+        allocations: [],
+      });
+
+    expect(response.status).toBe(404);
+    expect(models.findOwnedSubnetwork).toHaveBeenCalledWith(
+      "owned-by-someone-else",
+      "user-7",
+    );
+    expect(models.updateSubnetwork).not.toHaveBeenCalled();
+  });
+
+  it("requires authentication for subnetwork routes", async () => {
+    const app = createApp({ environment });
+
+    const response = await request(app).get("/api/subnetworks");
+
+    expect(response.status).toBe(401);
+    expect(models.findSubnetworksByUser).not.toHaveBeenCalled();
+  });
+});

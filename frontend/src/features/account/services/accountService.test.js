@@ -5,7 +5,7 @@ import {
   loginUser,
   saveSubnetwork,
   updateSubnetwork,
-} from "./ipv4Api";
+} from "./accountService.js";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -87,7 +87,12 @@ describe("IPv4 API client", () => {
   it("surfaces API validation errors", async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValue(mockResponse({ error: "E-mail inválido." }, 400));
+      .mockResolvedValue(
+        mockResponse(
+          { status: "error", message: "E-mail inválido." },
+          400,
+        ),
+      );
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(loginUser({ email: "invalid", password: "password" })).rejects
