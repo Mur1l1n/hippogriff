@@ -1,0 +1,15 @@
+services:
+  r1:
+    image: evilfreelancer/docker-routeros:latest
+    container_name: r1
+    restart: unless-stopped
+    profiles:
+      - roteadores
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun
+      - /dev/kvm
+    ports:
+      - "2201:22"   # SSH  -> ssh -p 2201 admin@127.0.0.1
+      - "2301:23"   # telnet

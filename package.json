@@ -17,6 +17,8 @@
     "db:deploy": "npm run db:deploy --workspace backend",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspace frontend",
-    "preview": "npm run preview --workspace frontend"
+    "preview": "npm run preview --workspace frontend",
+    "roteadores": "docker compose -f docker/docker-compose.roteadores.yml --profile roteadores up -d",
+    "roteadores:down": "docker compose -f docker/docker-compose.roteadores.yml --profile roteadores down"
   }
 }

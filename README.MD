@@ -108,6 +108,20 @@ docker compose up --build
 
 A interface fica disponível em `http://localhost:5173` e a API em `http://localhost:3001/api`. O container da API aplica as migrações do Prisma antes de iniciar. O banco SQLite fica no volume persistente `hippogriff-data`; `docker compose down` para os serviços sem apagar os dados. Para apagar os dados também, remova o volume explicitamente com `docker compose down --volumes`.
 
+### Executar os roteadores
+
+Os roteadores estão separados da aplicação e só são iniciados ao ativar explicitamente o perfil `roteadores`:
+
+```bash
+npm run roteadores
+```
+
+Acesso ao roteador `r1`: SSH em `127.0.0.1:2201` e Telnet em `127.0.0.1:2301`. Para desligar os roteadores:
+
+```bash
+npm run roteadores:down
+```
+
 ### Estrutura do projeto
 
 - `backend/`: workspace da API Express e do Prisma. Em `backend/src/`, as rotas encaminham para controllers, services concentram regras de negócio, models encapsulam o acesso ao Prisma e middlewares cuidam de autenticação, validação e erros.
