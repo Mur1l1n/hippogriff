@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { createAuthRouter } from "./auth.js";
 import { createSubnetworksRouter } from "./subnetworks.js";
+import { createWorkspaceRouter } from "./workspace.js";
 
 export function createApiRouter() {
   const router = Router();
@@ -10,6 +11,7 @@ export function createApiRouter() {
   });
   router.use("/auth", createAuthRouter());
   router.use("/subnetworks", createSubnetworksRouter());
+  router.use("/workspace", createWorkspaceRouter());
 
   return router;
 }

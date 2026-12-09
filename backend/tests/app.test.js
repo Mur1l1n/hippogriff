@@ -17,6 +17,12 @@ const models = vi.hoisted(() => ({
   deleteOwnedSubnetwork: vi.fn(),
 }));
 
+const routerService = vi.hoisted(() => ({
+  listLabRouters: vi.fn(),
+  isLabRouterCommandAllowed: vi.fn(),
+  runLabRouterCommand: vi.fn(),
+}));
+
 vi.mock("../src/models/user.model.js", () => ({
   createUser: models.createUser,
   findUserByEmail: models.findUserByEmail,
@@ -34,6 +40,7 @@ vi.mock("../src/models/subnetwork.model.js", () => ({
   updateSubnetwork: models.updateSubnetwork,
   deleteOwnedSubnetwork: models.deleteOwnedSubnetwork,
 }));
+vi.mock("../src/services/router-ssh.service.js", () => routerService);
 
 const environment = {
   FRONTEND_ORIGIN: "http://localhost:5173",
@@ -55,6 +62,9 @@ const makeAuthenticatedApp = (userId = "user-1") => {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  routerService.isLabRouterCommandAllowed.mockImplementation((commandId) =>
+    ["identity", "interfaces", "addresses", "routes"].includes(commandId),
+  );
   models.createUser.mockImplementation(async ({ name, email }) => ({
     id: "user-1",
     name,
@@ -223,6 +233,83 @@ describe("Express API", () => {
       name: "Ana",
       email: "ana@example.com",
     });
+  });
+
+  it("lists the configured lab router for authenticated users", async () => {
+    routerService.listLabRouters.mockResolvedValue([
+      {
+        id: "r1",
+        name: "Roteador de laboratório",
+        address: "127.0.0.1:2201",
+        available: true,
+      },
+    ]);
+    const app = makeAuthenticatedApp();
+
+    const response = await request(app)
+      .get("/api/workspace/devices")
+      .set("Cookie", authCookie);
+
+    expect(response.status).toBe(200);
+    expect(response.body[0]).toMatchObject({
+      id: "r1",
+      address: "127.0.0.1:2201",
+      available: true,
+    });
+  });
+
+  it("requires login before opening a router connection", async () => {
+    const app = createApp({ environment });
+
+    const response = await request(app).post(
+      "/api/workspace/devices/r1/commands",
+    );
+
+    expect(response.status).toBe(401);
+    expect(routerService.runLabRouterCommand).not.toHaveBeenCalled();
+  });
+
+  it("runs an allowlisted read-only router command with submitted credentials", async () => {
+    routerService.runLabRouterCommand.mockResolvedValue({
+      command: "/interface print",
+      output: "ether1",
+    });
+    const app = makeAuthenticatedApp();
+
+    const response = await request(app)
+      .post("/api/workspace/devices/r1/commands")
+      .set("Cookie", authCookie)
+      .send({
+        username: "admin",
+        password: "",
+        commandId: "interfaces",
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      command: "/interface print",
+      output: "ether1",
+    });
+    expect(routerService.runLabRouterCommand).toHaveBeenCalledWith(
+      { username: "admin", password: "", commandId: "interfaces" },
+      environment,
+    );
+  });
+
+  it("rejects arbitrary commands before opening an SSH connection", async () => {
+    const app = makeAuthenticatedApp();
+
+    const response = await request(app)
+      .post("/api/workspace/devices/r1/commands")
+      .set("Cookie", authCookie)
+      .send({
+        username: "admin",
+        password: "",
+        commandId: "/system reboot",
+      });
+
+    expect(response.status).toBe(400);
+    expect(routerService.runLabRouterCommand).not.toHaveBeenCalled();
   });
 
   it("lists subnetwork records scoped to the authenticated user", async () => {

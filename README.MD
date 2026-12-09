@@ -103,10 +103,12 @@ Com Docker e o plugin Docker Compose instalados, suba a aplicação sem instalar
 
 ```bash
 cd docker
-docker compose up --build
+docker compose -f docker-compose.yml -f docker-compose.roteadores.yml --profile roteadores up --build
 ```
 
-A interface fica disponível em `http://localhost:5173` e a API em `http://localhost:3001/api`. O container da API aplica as migrações do Prisma antes de iniciar. O banco SQLite fica no volume persistente `hippogriff-data`; `docker compose down` para os serviços sem apagar os dados. Para apagar os dados também, remova o volume explicitamente com `docker compose down --volumes`.
+A interface fica disponível em `http://localhost:5173`, a API em `http://localhost:3001/api` e o SSH do roteador de laboratório em `127.0.0.1:2201`. O container da API aplica as migrações do Prisma antes de iniciar. O banco SQLite fica no volume persistente `hippogriff-data`; `docker compose down` para os serviços sem apagar os dados. Para apagar os dados também, remova o volume explicitamente com `docker compose down --volumes`.
+
+O Workspace lista somente o serviço `r1` desse Compose, pede usuário e senha SSH e oferece consultas RouterOS pré-definidas de leitura. A chave SSH do roteador é verificada pela impressão digital configurada em `ROUTER_SSH_FINGERPRINT`. Se o roteador tiver sido recriado e a impressão digital mudar, obtenha a atual com `ssh-keyscan -p 2201 127.0.0.1 | ssh-keygen -lf -` e passe-a ao Compose, por exemplo `ROUTER_SSH_FINGERPRINT='SHA256:...' docker compose -f docker-compose.yml -f docker-compose.roteadores.yml --profile roteadores up --build`.
 
 ### Executar os roteadores
 

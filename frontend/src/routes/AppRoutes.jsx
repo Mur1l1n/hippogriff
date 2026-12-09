@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { HomePage } from "../features/home/HomePage";
 import { NetworkWorkspace } from "../features/workspace/NetworkWorkspace";
 import { SubnetworkDetails } from "../features/workspace/SubnetworkDetails";
+import { WorkspacePage } from "../features/workspace/WorkspacePage";
 
 export function AppRoutes({
   user,
@@ -28,7 +29,12 @@ export function AppRoutes({
       />
       <Route
         path="/workspace"
-        element={<main className="workspace-page" aria-label="Workspace vazio" />}
+        element={
+          <WorkspacePage
+            user={user}
+            onRequestLogin={onRequestLogin}
+          />
+        }
       />
       <Route
         path="/subnetworks"

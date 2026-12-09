@@ -10,6 +10,10 @@ services:
       FRONTEND_ORIGIN: http://localhost:5173
       COOKIE_SAME_SITE: lax
       COOKIE_SECURE: "false"
+      ROUTER_SSH_HOST: r1
+      ROUTER_SSH_PORT: 22
+      ROUTER_SSH_DISPLAY_ADDRESS: 127.0.0.1:2201
+      ROUTER_SSH_FINGERPRINT: ${ROUTER_SSH_FINGERPRINT:-SHA256:f6lV7v6EVLEycGOnXcY8vFl2+aOH7a5Rq/EYb4/aydU}
     ports:
       - "3001:3001"
     volumes:
