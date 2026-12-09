@@ -1,0 +1,46 @@
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: file:/data/hippogriff.db
+      PORT: 3001
+      FRONTEND_ORIGIN: http://localhost:5173
+      COOKIE_SAME_SITE: lax
+      COOKIE_SECURE: "false"
+    ports:
+      - "3001:3001"
+    volumes:
+      - hippogriff-data:/data
+    command:
+      - sh
+      - -c
+      - npm run db:deploy --workspace backend && npm run start:api
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3001/api/health').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+    environment:
+      VITE_BASE_PATH: /
+      API_PROXY_TARGET: http://api:3001
+    ports:
+      - "5173:5173"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  hippogriff-data:

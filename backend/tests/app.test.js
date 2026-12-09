@@ -112,6 +112,68 @@ describe("Express API", () => {
     expect(response.body.user).not.toHaveProperty("passwordHash");
   });
 
+  it("completes registration, login, session lookup, and logout", async () => {
+    let user;
+    let activeSession;
+    models.createUser.mockImplementation(async ({ name, email, passwordHash }) => {
+      user = { id: "user-1", name, email, passwordHash };
+      return { id: user.id, name: user.name, email: user.email };
+    });
+    models.findUserByEmail.mockImplementation(async (email) =>
+      user?.email === email ? user : null,
+    );
+    models.createSessionRecord.mockImplementation(async (session) => {
+      activeSession = { ...session, id: "session-1" };
+      return activeSession;
+    });
+    models.findSessionByTokenHash.mockImplementation(async (tokenHash) =>
+      activeSession?.tokenHash === tokenHash
+        ? {
+            ...activeSession,
+            user: { id: user.id, name: user.name, email: user.email },
+          }
+        : null,
+    );
+    models.deleteSessionsByTokenHash.mockImplementation(async (tokenHash) => {
+      if (activeSession?.tokenHash !== tokenHash) return { count: 0 };
+      activeSession = null;
+      return { count: 1 };
+    });
+
+    const app = createApp({ environment });
+    const agent = request.agent(app);
+    const credentials = {
+      name: "Ana",
+      email: "ana@example.com",
+      password: "a-strong-password",
+    };
+
+    const registration = await agent.post("/api/auth/register").send(credentials);
+    expect(registration.status).toBe(201);
+    expect(registration.body.user).toEqual({
+      id: "user-1",
+      name: "Ana",
+      email: "ana@example.com",
+    });
+
+    const login = await agent.post("/api/auth/login").send({
+      email: credentials.email,
+      password: credentials.password,
+    });
+    expect(login.status).toBe(200);
+    expect(login.body.user).toEqual(registration.body.user);
+
+    const currentUser = await agent.get("/api/auth/me");
+    expect(currentUser.status).toBe(200);
+    expect(currentUser.body.user).toEqual(registration.body.user);
+
+    const logout = await agent.post("/api/auth/logout");
+    expect(logout.status).toBe(204);
+
+    const afterLogout = await agent.get("/api/auth/me");
+    expect(afterLogout.status).toBe(401);
+  });
+
   it("rejects passwords that are too short before creating the user", async () => {
     const app = createApp({ environment });
 
