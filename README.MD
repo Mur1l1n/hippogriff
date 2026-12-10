@@ -29,7 +29,7 @@ O site foi usado como referência por oferecer uma calculadora de sub-redes dire
 - **Código-fonte:** este repositório
 - **Protótipos e design:** ainda não publicados neste repositório
 - **Workflow/Kanban:** ainda não publicado neste repositório
-- **Documentação complementar:** ainda não publicada neste repositório
+- **Documentação técnica:** [docs/README.md](docs/README.md)
 
 ## Páginas e Telas da Aplicação
 
@@ -37,7 +37,7 @@ A aplicação tem páginas acessíveis pela navegação superior.
 
 - **Início:** explica a finalidade da ferramenta e apresenta o fluxo de planejamento.
 - **Cálculos:** guia a definição da rede-base e a distribuição de sub-redes VLSM associadas a VLANs.
-- **Workspace:** espaço mantido vazio para uso futuro.
+- **Workspace:** consulta o estado de um roteador de laboratório por SSH e permite executar somente comandos de leitura aprovados.
 - **Mapa e resultados:** apresenta blocos alocados, espaço livre, CIDR, faixa de hosts, broadcast e capacidade por segmento.
 - **Sub-redes:** lista e permite manter os planejamentos salvos na conta.
 - **Navegação responsiva:** o layout se adapta a desktop, tablet e dispositivos móveis.
